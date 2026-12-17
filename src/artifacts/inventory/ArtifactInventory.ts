@@ -1,7 +1,7 @@
 import { absoluteCallerPath } from "../../filesystem/callerPath.js";
 
 import {
-  artifactInventoryResultSchema,
+  parseImmutableArtifactInventoryResult,
   type ArtifactInventoryResult,
 } from "../../domain/artifactGraph.js";
 import {
@@ -27,7 +27,7 @@ export const inventoryArtifact = async (
   const snapshot = await options.resourceScope.run(() =>
     scanArtifactInventoryInScope(inputPath, options),
   );
-  return artifactInventoryResultSchema.parse({
+  return parseImmutableArtifactInventoryResult({
     ...snapshot,
     ...(options.readerLimits === undefined
       ? {}
@@ -39,7 +39,7 @@ export const inventoryArtifactInScope = async (
   inputPath: string,
   options: ArtifactInventoryOptions,
 ): Promise<ArtifactInventoryResult> =>
-  artifactInventoryResultSchema.parse(
+  parseImmutableArtifactInventoryResult(
     await scanArtifactInventoryInScope(inputPath, options),
   );
 
@@ -57,7 +57,7 @@ export const withArtifactInventoryMembersInScope = async <T>(
     path,
     options,
     (snapshot, members) =>
-      consume(artifactInventoryResultSchema.parse(snapshot), members),
+      consume(parseImmutableArtifactInventoryResult(snapshot), members),
     undefined,
     absoluteCallerPath(options.selectedPath ?? inputPath),
   );

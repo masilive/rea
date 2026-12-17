@@ -17,6 +17,7 @@ import {
   NonRegularFileReadError,
   RegularFileAdmissionFailure,
   openRegularFile,
+  type ChangeTimeAdmission,
   type StableRegularFileDescriptor,
 } from "../filesystem/RegularFile.js";
 import {
@@ -70,11 +71,16 @@ export const openRootArtifact = async (
   path: string,
   resourceScope: ArtifactResourceScope,
   signal?: AbortSignal,
+  changeTime?: ChangeTimeAdmission,
 ): Promise<
   StableRegularFileDescriptor & { readonly owner: OwnedFileHandle }
 > => {
   try {
-    const source = await openRegularFile(path, { symlinks: "reject", signal });
+    const source = await openRegularFile(path, {
+      symlinks: "reject",
+      signal,
+      ...(changeTime === undefined ? {} : { changeTime }),
+    });
     return { ...source, owner: new OwnedFileHandle(source.handle) };
   } catch (cause: unknown) {
     const primary =

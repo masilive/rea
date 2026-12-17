@@ -14,6 +14,10 @@ import { prefixedDigestSchema } from "./../domain/digests.js";
 import { inesInventorySchema } from "./inesContainer.js";
 import { ZIP_APPLICATION_PACKAGE_FORMATS } from "./zipPackageFormat.js";
 import { directoryRootDigestSchema } from "./directoryTreeDigest.js";
+import {
+  canBorrowParsedJsonSnapshot,
+  freezeJsonSnapshot,
+} from "./immutableJson.js";
 
 export const artifactTraversalOmissionKindSchema = z.enum([
   "fifo",
@@ -437,6 +441,25 @@ export type ArtifactGraphManifest = z.infer<typeof artifactGraphManifestSchema>;
 export type ArtifactInventoryResult = z.infer<
   typeof artifactInventoryResultSchema
 >;
+
+const validatedInventorySnapshots = new WeakSet<object>();
+
+export const parseImmutableArtifactInventoryResult = (
+  input: unknown,
+): ArtifactInventoryResult => {
+  if (
+    typeof input === "object" &&
+    input !== null &&
+    validatedInventorySnapshots.has(input)
+  )
+    return input as ArtifactInventoryResult;
+  const parsed = artifactInventoryResultSchema.parse(input);
+  const inventory = canBorrowParsedJsonSnapshot(input, parsed)
+    ? input
+    : freezeJsonSnapshot(parsed);
+  validatedInventorySnapshots.add(inventory);
+  return inventory;
+};
 
 export type ArtifactExtractionResult = z.infer<
   typeof artifactExtractionResultSchema

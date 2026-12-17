@@ -3,6 +3,7 @@ import type { EvidenceIntegrityError } from "./evidenceErrors.js";
 import { ok, type Result } from "./result.js";
 import {
   canBorrowParsedJsonSnapshot,
+  freezeJsonSnapshot,
   immutableJsonSnapshotMember,
 } from "./immutableJson.js";
 import {
@@ -16,6 +17,7 @@ import { z } from "zod";
 
 import {
   artifactInventoryResultSchema,
+  parseImmutableArtifactInventoryResult,
   artifactRootOccurrence,
   type ArtifactInventoryResult,
 } from "./artifactGraph.js";
@@ -148,6 +150,25 @@ export type ArtifactInspectionResult = z.infer<
   typeof artifactInspectionResultSchema
 >;
 
+const validatedInspectionSnapshots = new WeakSet<object>();
+
+export const parseImmutableArtifactInspectionResult = (
+  input: unknown,
+): ArtifactInspectionResult => {
+  if (
+    typeof input === "object" &&
+    input !== null &&
+    validatedInspectionSnapshots.has(input)
+  )
+    return input as ArtifactInspectionResult;
+  const parsed = artifactInspectionResultSchema.parse(input);
+  const inspection = canBorrowParsedJsonSnapshot(input, parsed)
+    ? input
+    : freezeJsonSnapshot(parsed);
+  validatedInspectionSnapshots.add(inspection);
+  return inspection;
+};
+
 type NativeImageFormat = "pe" | "elf" | "mach-o" | "mach-o-universal";
 
 export interface ArtifactInspectionRootImage {
@@ -160,7 +181,7 @@ export const createArtifactInspection = (
   rootImage?: ArtifactInspectionRootImage,
 ): ArtifactInspectionResult => {
   const inventoryEvidence = parseInventoryEvidence(inventoryInput);
-  const inventory = artifactInventoryResultSchema.parse(
+  const inventory = parseImmutableArtifactInventoryResult(
     inventoryEvidence.normalized_result,
   );
   const observations = allObservations(
@@ -226,10 +247,14 @@ export const createArtifactInspection = (
       "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
     ]),
   };
-  return constructedInspectionSchema.parse({
-    ...semantic,
-    inspection_id: `ai_${digestCanonicalValue(semantic, "Artifact inspection")}`,
-  });
+  const inspection = freezeJsonSnapshot(
+    constructedInspectionSchema.parse({
+      ...semantic,
+      inspection_id: `ai_${digestCanonicalValue(semantic, "Artifact inspection")}`,
+    }),
+  );
+  validatedInspectionSnapshots.add(inspection);
+  return inspection;
 };
 
 const constructedInspectionSchema = artifactInspectionResultSchema.safeExtend({

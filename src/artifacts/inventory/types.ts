@@ -12,6 +12,7 @@ import type {
   ArtifactReaderLimits,
   ArtifactReaderLimitsInput,
 } from "../../domain/artifactReaderLimits.js";
+import type { ChangeTimeAdmission } from "../../filesystem/RegularFile.js";
 
 export interface ArtifactInventoryBoundEntry {
   readonly reader: ArtifactReader;
@@ -63,6 +64,7 @@ export interface ArtifactInventoryOptions {
   readonly espFlashSelection?: EspFlashSelection | undefined;
   readonly selectedRootFormat?: CallerSelectedRootFormat | undefined;
   readonly maxRootFileBytes?: number | undefined;
+  readonly rootChangeTimeAdmission?: ChangeTimeAdmission | undefined;
   readonly retainRootSource?: boolean | undefined;
   readonly onRootAdmitted?: (() => void) | undefined;
 }

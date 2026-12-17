@@ -2,13 +2,11 @@ import { isRecord } from "../kernel/isRecord.js";
 import { appendToMapList } from "./appendToMapList.js";
 import { sortByStringKey, uniqueSorted } from "./canonicalOrdering.js";
 import {
-  canBorrowParsedJsonSnapshot,
-  isImmutableJsonSnapshot,
   freezeJsonSnapshot,
   immutableJsonSnapshotMember,
 } from "./immutableJson.js";
 import {
-  artifactInventoryResultSchema,
+  parseImmutableArtifactInventoryResult,
   artifactRootOccurrence,
   type ArtifactInventoryCoverage,
   type ArtifactInventoryResult,
@@ -42,7 +40,7 @@ import { EvidenceIntegrityError } from "./evidenceErrors.js";
 import { readEvidence, safeParseEvidence } from "./evidenceValidation.js";
 import { isUnsupportedEvidenceFormat } from "./evidenceFormat.js";
 import {
-  artifactInspectionResultSchema,
+  parseImmutableArtifactInspectionResult,
   type ArtifactInspectionResult,
 } from "./artifactInspection.js";
 
@@ -245,12 +243,7 @@ const parseInspectionInventoryPayload = (
   readonly pages: readonly ArtifactInventoryResult[];
   readonly evidenceIds: readonly string[];
 } => {
-  const parsedInspection = artifactInspectionResultSchema.parse(input);
-  const inspection = canBorrowParsedJsonSnapshot(input, parsedInspection)
-    ? input
-    : isImmutableJsonSnapshot(input)
-      ? freezeJsonSnapshot(parsedInspection)
-      : parsedInspection;
+  const inspection = parseImmutableArtifactInspectionResult(input);
   const sealedSubsteps = immutableJsonSnapshotMember(inspection, "substeps");
   if (inspection.coverage.substeps_completed !== inspection.substeps.length)
     throw new ArtifactInventoryValidationError(
@@ -330,13 +323,10 @@ const parseInventoryPage = (
   input: unknown,
   subject: Evidence["subject"] | undefined,
 ): ArtifactInventoryResult => {
-  const parsed = artifactInventoryResultSchema.parse(input);
-  const inventory = canBorrowParsedJsonSnapshot(input, parsed)
-    ? input
-    : isImmutableJsonSnapshot(input)
-      ? freezeJsonSnapshot(parsed)
-      : parsed;
-  return validateInventoryPage(inventory, subject);
+  return validateInventoryPage(
+    parseImmutableArtifactInventoryResult(input),
+    subject,
+  );
 };
 
 const parseInventoryEvidencePage = (
