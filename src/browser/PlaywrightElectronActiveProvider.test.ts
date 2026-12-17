@@ -57,6 +57,29 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+type CaptureBaseline = NonNullable<
+  typeof ownershipObservation.systemProcessOwnershipHost.captureBaseline
+>;
+
+const spyOnCaptureBaseline = () => {
+  const host = ownershipObservation.systemProcessOwnershipHost as {
+    captureBaseline?: CaptureBaseline;
+  };
+  if (host.captureBaseline !== undefined)
+    return vi.spyOn(host, "captureBaseline");
+  const mock = vi.fn<CaptureBaseline>();
+  Object.defineProperty(host, "captureBaseline", {
+    configurable: true,
+    writable: true,
+    value: mock,
+  });
+  return Object.assign(mock, {
+    mockRestore: () => {
+      delete host.captureBaseline;
+    },
+  });
+};
+
 const enabledFuseImage = async (): Promise<ElectronFuseImage> => ({
   sha256: "0".repeat(64),
   bytes: 0,
@@ -199,12 +222,7 @@ it.each(["prepare", "baseline"] as const)(
           ? vi
               .spyOn(ownershipObservation, "prepareProcessOwnershipInspection")
               .mockImplementation(fail)
-          : vi
-              .spyOn(
-                ownershipObservation.systemProcessOwnershipHost,
-                "captureBaseline",
-              )
-              .mockImplementation(fail);
+          : spyOnCaptureBaseline().mockImplementation(fail);
       const provider = new PlaywrightElectronActiveProvider({}, launch);
       try {
         const result = await provider.capture(
@@ -258,9 +276,9 @@ it("preserves an independent AbortError from actual ownership baseline inspectio
   const prepare = vi
     .spyOn(ownershipObservation, "prepareProcessOwnershipInspection")
     .mockResolvedValue();
-  const baseline = vi
-    .spyOn(ownershipObservation.systemProcessOwnershipHost, "captureBaseline")
-    .mockImplementation((signal) => host.captureBaseline!(signal));
+  const baseline = spyOnCaptureBaseline().mockImplementation((signal) =>
+    host.captureBaseline!(signal),
+  );
   const provider = new PlaywrightElectronActiveProvider({});
   try {
     const result = await provider.capture(
@@ -1596,9 +1614,7 @@ it.each([false, true])(
     const prepare = vi
       .spyOn(ownershipObservation, "prepareProcessOwnershipInspection")
       .mockResolvedValue();
-    const baseline = vi
-      .spyOn(ownershipObservation.systemProcessOwnershipHost, "captureBaseline")
-      .mockRejectedValue(batch);
+    const baseline = spyOnCaptureBaseline().mockRejectedValue(batch);
     const launch = vi.fn(async () => {
       throw new Error("must not launch");
     });
