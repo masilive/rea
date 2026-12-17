@@ -601,9 +601,23 @@ if ($LASTEXITCODE -ne 0 -or -not $piped.healthy) { throw 'Piped doctor failed' }
   // Both invocations deliver the analysis as an Evidence view; compare the
   // view itself, not the envelope, so a missing field cannot pass vacuously.
   assert.ok(relative.summary?.normalized_result);
+  // The session invocation spells the input as "." while the reference
+  // spells it as an absolute path. The resolved input_path echo preserves
+  // the directory-intent marker of the first spelling and not of the
+  // second, and Evidence digests cover that caller-selected spelling on
+  // every platform, so the digest fields legitimately differ between the
+  // two spellings. Compare the spelling-independent content here; the MCP
+  // probes below use the reference spelling and compare the digests too.
+  const withoutSpellingDigests = (result) => {
+    const content = { ...result };
+    delete content.parent_digest;
+    delete content.parent_evidence_id;
+    delete content.view_digest;
+    return content;
+  };
   assert.deepEqual(
-    relative.summary.normalized_result,
-    cli.summary.normalized_result,
+    withoutSpellingDigests(relative.summary.normalized_result),
+    withoutSpellingDigests(cli.summary.normalized_result),
   );
   assert.deepEqual(JSON.parse((await sessionPowerShell("capture")).stdout), {
     captured: true,
