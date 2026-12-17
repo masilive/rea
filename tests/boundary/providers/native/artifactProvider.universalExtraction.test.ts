@@ -10,7 +10,7 @@ import { thinMach } from "../../../../src/domain/binaryTarget.fixture.js";
 
 import { ArtifactReaderFailure } from "../../../../src/resources/ArtifactReader.js";
 import { parseBinaryTarget } from "../../../../src/application/BinaryTargetResolver.js";
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 
 const sliceReader = vi.hoisted(() => ({
   reached: vi.fn(),

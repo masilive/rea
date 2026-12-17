@@ -2,7 +2,7 @@ import type { AnalysisOperationPort } from "../ports/AnalysisProvider.js";
 import type { ManagedBinarySessionPort } from "../application/binary/BinarySessionPort.js";
 import { runManagedProviderExecution } from "../application/DirectAnalysis.js";
 import { isManagedToolName } from "../contracts/managed/managedToolContracts.js";
-import { artifactExtractionInputSchema } from "../contracts/artifactToolContracts.js";
+import { artifactExtractionInputSchema } from "../contracts/artifactInventoryInputs.js";
 import { createArtifactExtractionDestination } from "../application/artifacts/ArtifactExtractionDestination.js";
 import {
   executeArtifactPathInspection,

@@ -18,7 +18,7 @@ import { withArtifactClient } from "../../../support/artifactClientScope.js";
 import { parseBinaryTarget } from "../../../../src/application/BinaryTargetResolver.js";
 import { projectCliAnalysisResult } from "../../../../src/cli/projectCliAnalysisResult.js";
 import { createDirectAnalysis } from "../../../../src/composition/directAnalysis.js";
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 import { artifactExtractionResultSchema } from "../../../../src/domain/artifactGraph.js";
 
 const { runProviderAnalysis } = createDirectAnalysis({});

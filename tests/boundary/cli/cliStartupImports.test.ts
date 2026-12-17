@@ -414,13 +414,110 @@ describe("CLI startup imports", () => {
           bundledSource: true,
         },
         {
+          name: "tool-contracts",
+          path: "/dist/contracts/toolContracts.js",
+        },
+        {
           name: "composed-workflow-evidence",
           path: "/dist/application/WorkflowEvidence.js",
+          bundledSource: true,
+        },
+        {
+          name: "artifact-extraction-command",
+          path: "/dist/cli/artifactExtractionCommand.js",
+          bundledSource: true,
+        },
+        {
+          name: "apple-artifact-commands",
+          path: "/dist/cli/appleArtifactCommands.js",
+          bundledSource: true,
+        },
+        {
+          name: "artifact-tool-contracts",
+          path: "/dist/contracts/artifactToolContracts.js",
+          bundledSource: true,
+        },
+        {
+          name: "apple-artifact-tool-contracts",
+          path: "/dist/contracts/appleArtifactToolContracts.js",
           bundledSource: true,
         },
       ],
     );
     expect(imports).toEqual(new Set(["artifact-session"]));
+  });
+
+  it("extracts a ZIP without the one-shot operation catalog", async () => {
+    const directory = await createTestTempDirectory(
+      "rea-cli-artifact-extraction-imports-",
+    );
+    const archive = join(directory, "fixture.zip");
+    const outputRoot = join(directory, "extracted");
+    const zip = new ZipWriter(new Uint8ArrayWriter());
+    await zip.add("hello.txt", new TextReader("hello"));
+    await writeFile(archive, await zip.close());
+
+    const imports = await resolvedPackages(
+      [
+        "scripts/rea.mjs",
+        "extract-artifact",
+        archive,
+        "--output-root",
+        outputRoot,
+        "--json",
+      ],
+      [
+        {
+          name: "artifact-session",
+          path: "/dist/composition/artifactSession.js",
+        },
+        {
+          name: "one-shot-operation-catalog",
+          path: "/dist/application/oneShotOperationInput.js",
+          bundledSource: true,
+        },
+        {
+          name: "artifact-tool-contracts",
+          path: "/dist/contracts/artifactToolContracts.js",
+          bundledSource: true,
+        },
+      ],
+    );
+    expect(imports).toEqual(new Set(["artifact-session"]));
+  });
+
+  it("uses the artifact inventory projector without universal AnalysisView barrels", async () => {
+    const directory = await createTestTempDirectory(
+      "rea-cli-artifact-summary-imports-",
+    );
+    const archive = join(directory, "fixture.zip");
+    const zip = new ZipWriter(new Uint8ArrayWriter());
+    await zip.add("hello.txt", new TextReader("hello"));
+    await writeFile(archive, await zip.close());
+    const evidenceOutput = join(directory, "evidence.json");
+
+    const imports = await resolvedPackages(
+      [
+        "scripts/rea.mjs",
+        "inspect-artifact",
+        archive,
+        "--detail",
+        "summary",
+        "--evidence_output",
+        evidenceOutput,
+        "--json",
+      ],
+      [
+        {
+          name: "artifact-inventory-analysis-view",
+          path: "/dist/application/analysisView/ArtifactInventoryAnalysisView.js",
+        },
+        ...HEAVY_SHARED_MODULES,
+      ],
+    );
+    expect(imports).toContain("artifact-inventory-analysis-view");
+    expect(imports).not.toContain("analysis-view-service");
+    expect(imports).not.toContain("analysis-view-result");
   });
 
   it("loads native provider composition when a provider operation is called", async () => {

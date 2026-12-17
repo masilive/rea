@@ -23,7 +23,7 @@ import { createArtifactExtractionDestination } from "../../../../src/application
 import {
   artifactExtractionInputSchema,
   artifactExtractionExecutionSchema,
-} from "../../../../src/contracts/artifactToolContracts.js";
+} from "../../../../src/contracts/artifactInventoryInputs.js";
 import {
   artifactExtractionResultSchema,
   artifactInventoryResultSchema,

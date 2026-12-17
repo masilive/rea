@@ -7,11 +7,12 @@ import {
   type ToolFamilyId,
 } from "./toolFamilyIds.js";
 import { TOOL_CONTRACTS, toolContract } from "./toolContracts.js";
+import type { appleArtifactOutputSchemas } from "./appleArtifactOutputSchemas.js";
+import type { artifactInventoryOutputSchemas } from "./artifactInventoryOutputSchemas.js";
 import type {
   officialOutputSchemas,
   enhancedOutputSchemas,
   nativeOutputSchemas,
-  artifactOutputSchemas,
   managedOutputSchemas,
   managedWorkflowOutputSchemas,
 } from "./toolOutputSchemaGroups.js";
@@ -26,7 +27,22 @@ expectTypeOf(toolContract("inspect_macho").outputSchema).toEqualTypeOf<
   typeof nativeOutputSchemas.inspect_macho
 >();
 expectTypeOf(toolContract("inspect_artifact").outputSchema).toEqualTypeOf<
-  typeof artifactOutputSchemas.inspect_artifact
+  typeof artifactInventoryOutputSchemas.inspect_artifact
+>();
+expectTypeOf(toolContract("extract_artifact").outputSchema).toEqualTypeOf<
+  typeof artifactInventoryOutputSchemas.extract_artifact
+>();
+expectTypeOf(
+  toolContract("decode_interface_builder").outputSchema,
+).toEqualTypeOf<typeof appleArtifactOutputSchemas.decode_interface_builder>();
+expectTypeOf(toolContract("inspect_keyed_archive").outputSchema).toEqualTypeOf<
+  typeof appleArtifactOutputSchemas.inspect_keyed_archive
+>();
+expectTypeOf(toolContract("inspect_asset_catalog").outputSchema).toEqualTypeOf<
+  typeof appleArtifactOutputSchemas.inspect_asset_catalog
+>();
+expectTypeOf(toolContract("trace_dylib_resolution").outputSchema).toEqualTypeOf<
+  typeof appleArtifactOutputSchemas.trace_dylib_resolution
 >();
 expectTypeOf(
   toolContract("inspect_managed_artifact").outputSchema,

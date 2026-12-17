@@ -5,7 +5,7 @@ import { TextReader, Uint8ArrayWriter, ZipWriter } from "@zip.js/zip.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { parseBinaryTarget } from "../../../../src/application/BinaryTargetResolver.js";
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 import { projectAnalysisError } from "../../../../src/domain/analysisErrorProjection.js";
 import { SafeOutputTree } from "../../../../src/resources/SafeOutputTree.js";
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";

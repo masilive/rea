@@ -2,10 +2,9 @@ import { createCommandCli } from "../../support/cli/commandCli.js";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { expect, it, vi } from "vitest";
 import { serveInProcessCli } from "../../support/cli/serveInProcessCli.js";
-import {
-  registerAppleBundleCommands,
-  registerInventoryCommands,
-} from "../../../src/cli/artifactCommands.js";
+import { registerAppleBundleCommands } from "../../../src/cli/appleArtifactCommands.js";
+import { registerArtifactExtractionCommand } from "../../../src/cli/artifactExtractionCommand.js";
+import { registerArtifactInspectionCommand } from "../../../src/cli/artifactInspectionCommand.js";
 import { registerCoreBinaryCommands } from "../../../src/cli/coreBinaryCommands.js";
 import { registerCoreNativeCommands } from "../../../src/cli/coreNativeCommands.js";
 import { registerManagedCommands } from "../../../src/cli/managedCommands.js";
@@ -36,7 +35,8 @@ const registry = () => {
       }) as const,
   );
   const cli = createCommandCli();
-  registerInventoryCommands(cli, silentLogger, runProviderAnalysis);
+  registerArtifactInspectionCommand(cli, silentLogger, runProviderAnalysis);
+  registerArtifactExtractionCommand(cli, silentLogger, runProviderAnalysis);
   registerAppleBundleCommands(cli, silentLogger, runProviderAnalysis);
   registerCoreBinaryCommands(cli, silentLogger, runDirectAnalysis, {});
   registerCoreNativeCommands(cli, silentLogger, runDirectAnalysis);
