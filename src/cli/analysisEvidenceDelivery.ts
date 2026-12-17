@@ -10,6 +10,7 @@ import {
 } from "./cliEvidencePublication.js";
 import { recordCliDeliveredEvidence } from "./cliResultControls.js";
 import type { AnalysisViewRequest } from "../domain/analysisView/analysisViewRequest.js";
+import { canProjectArtifactInventoryViewInline } from "../domain/analysisView/artifactInventoryViewSupport.js";
 import {
   isImmutableEvidence,
   indexEvidenceById,
@@ -26,7 +27,6 @@ import type { AnalysisError } from "../domain/analysisErrorBase.js";
 import { redactExplicitFailure } from "../domain/explicitSensitiveFailure.js";
 import { err, ok, type Result } from "../domain/result.js";
 import { EvidenceFileError } from "../domain/evidenceErrors.js";
-import type { RetentionStop } from "./cliEvidenceRetention.js";
 import { absoluteCallerPath } from "../filesystem/callerPath.js";
 import {
   cliEvidenceDeliveryInputError,
@@ -177,7 +177,7 @@ export const publishCliAnalysisEvidence = async (
   result: AnalysisResultWithSources<Evidence, JsonValue>,
   input: CliEvidencePublication,
 ): Promise<JsonValue> => {
-  const { detail, evidenceOutput } = input;
+  const { evidenceOutput } = input;
   // A composed result can retain source records separately from its parent.
   // Both successful and partial publication use that same captured closure.
   const capturedSources = [
@@ -803,6 +803,29 @@ const retainOverBudgetFailure = async (
   return enveloped(summary as unknown as JsonValue);
 };
 
+const projectInlineAnalysisView = async (
+  complete: Evidence,
+  view: AnalysisViewRequest,
+  agentBudgetSeed: string | undefined,
+): Promise<Result<Evidence, AnalysisError>> => {
+  const input = {
+    source: { kind: "inline" as const, evidence: complete },
+    view,
+  };
+  if (canProjectArtifactInventoryViewInline(complete.operation, view)) {
+    const { inspectArtifactInventoryAnalysisViewValidated } =
+      await import("../application/analysisView/ArtifactInventoryAnalysisView.js");
+    return inspectArtifactInventoryAnalysisViewValidated(
+      input,
+      undefined,
+      agentBudgetSeed,
+    );
+  }
+  const { inspectAnalysisViewValidated } =
+    await import("../application/analysisView/AnalysisViewService.js");
+  return inspectAnalysisViewValidated(input, undefined, agentBudgetSeed);
+};
+
 /**
  * The summary that replaces over-budget complete Evidence, answering this
  * same invocation; undefined when the operation has no summary view, which
@@ -811,9 +834,19 @@ const retainOverBudgetFailure = async (
 const overBudgetSummary = async (
   complete: Evidence,
 ): Promise<Evidence | undefined> => {
-  const { summarizeOverBudgetEvidence } =
-    await import("../application/analysisView/AnalysisViewService.js");
-  const summary = summarizeOverBudgetEvidence(complete);
+  const summary = await (async () => {
+    if (
+      complete.operation === "inspect_artifact" ||
+      complete.operation === "inventory_artifact"
+    ) {
+      const { summarizeArtifactInventoryOverBudgetEvidence } =
+        await import("../application/analysisView/ArtifactInventoryAnalysisView.js");
+      return summarizeArtifactInventoryOverBudgetEvidence(complete);
+    }
+    const { summarizeOverBudgetEvidence } =
+      await import("../application/analysisView/AnalysisViewService.js");
+    return summarizeOverBudgetEvidence(complete);
+  })();
   if (!summary.ok) return undefined;
   return complete.caller_input_path !== undefined ||
     complete.caller_input_paths !== undefined
@@ -848,14 +881,9 @@ const prepareDeliveredEvidence = async (
   const summarized = input.detail === "summary" || budgeted !== undefined;
   const delivered =
     input.detail === "summary"
-      ? (
-          await import("../application/analysisView/AnalysisViewService.js")
-        ).inspectAnalysisViewValidated(
-          {
-            source: { kind: "inline", evidence: complete },
-            view: input.view ?? { kind: "summary" },
-          },
-          undefined,
+      ? await projectInlineAnalysisView(
+          complete,
+          input.view ?? { kind: "summary" },
           cliPublicationInvocation().agentBudgetSeed,
         )
       : ok(budgeted ?? complete);
