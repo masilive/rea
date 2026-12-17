@@ -47,7 +47,9 @@ import * as erlangModule from "./cli/erlangCommands.js";
 import * as v8CodeCacheModule from "./cli/v8CodeCacheCommands.js";
 import * as mavenGradleMetadataModule from "./cli/mavenGradleMetadataCommands.js";
 import * as sqliteModule from "./cli/sqliteCommands.js";
-import * as artifactModule from "./cli/artifactCommands.js";
+import * as artifactModule from "./cli/artifactInspectionCommand.js";
+import * as artifactExtractionModule from "./cli/artifactExtractionCommand.js";
+import * as appleArtifactModule from "./cli/appleArtifactCommands.js";
 import * as artifactComparisonModule from "./cli/artifactComparisonCommand.js";
 import * as managedModule from "./cli/managedCommands.js";
 import * as firmwareModule from "./cli/firmwareCommands.js";
@@ -121,8 +123,9 @@ const CLI_COMMAND_MODULES: CliCommandModules = {
   mavenGradleMetadata: mavenGradleMetadataModule,
   sqlite: sqliteModule,
   artifact: artifactModule,
+  artifactExtraction: artifactExtractionModule,
   artifactComparison: artifactComparisonModule,
-  appleBundleArtifact: artifactModule,
+  appleBundleArtifact: appleArtifactModule,
   managed: managedModule,
   firmware: firmwareModule,
   uefi: uefiModule,

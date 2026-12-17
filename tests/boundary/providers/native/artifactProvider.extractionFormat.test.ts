@@ -23,7 +23,7 @@ import {
   machoImage,
 } from "../../../../src/artifacts/apple/MachoImage.fixture.js";
 import { cArchiveExecutable } from "../../../../src/artifacts/pyinstaller/CArchive.fixture.js";
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 import { artifactExtractionResultSchema } from "../../../../src/domain/artifactGraph.js";
 
 it.each(["plist", "pe"] as const)(

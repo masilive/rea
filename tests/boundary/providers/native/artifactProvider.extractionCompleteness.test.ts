@@ -140,6 +140,22 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   },
 );
 
+it("refuses extraction output inside a directory source before creating it", async () => {
+  const root = await createTestTempDirectory("rea-extract-output-in-source-");
+  const source = join(root, "source");
+  await mkdir(source);
+  await writeFile(join(source, "payload.txt"), "source bytes\n");
+  const output = join(source, "output");
+
+  await expect(extractDirectory(source, output)).rejects.toMatchObject({
+    message: expect.stringContaining("inside source directory"),
+  });
+  await expect(access(output)).rejects.toMatchObject({ code: "ENOENT" });
+  expect(await readFile(join(source, "payload.txt"), "utf8")).toBe(
+    "source bytes\n",
+  );
+});
+
 it("still refuses a regular file added after inventory and rolls back", async () => {
   const root = await createTestTempDirectory("rea-extract-added-");
   const source = join(root, "source");

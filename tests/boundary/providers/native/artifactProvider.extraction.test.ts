@@ -10,7 +10,7 @@ import {
   CPU,
   machoImage,
 } from "../../../../src/artifacts/apple/MachoImage.fixture.js";
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 import { artifactExtractionResultSchema } from "../../../../src/domain/artifactGraph.js";
 import type { BinaryTarget } from "../../../../src/domain/binaryTargetTypes.js";
 import {

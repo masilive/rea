@@ -9,6 +9,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ARTIFACT_COMPARISON_EXAMPLE } from "../../contracts/artifactComparisonExample.js";
 import {
   artifactInventoryResultSchema,
+  parseImmutableArtifactInventoryResult,
   type ArtifactInventoryResult,
 } from "../artifactGraph.js";
 import { freezeJsonSnapshot } from "../immutableJson.js";
@@ -386,6 +387,18 @@ it("does not reuse validation for a mutable object carrying a forged sealing fla
       ],
     }),
   );
+});
+
+it("does not validate inventory facts again after boundary authentication", () => {
+  const inventory = parseImmutableArtifactInventoryResult(freshInventory());
+  const parse = vi.spyOn(artifactInventoryResultSchema, "parse");
+  const projected = page(parent(inventory), {
+    kind: "inventory",
+    collection: "occurrences",
+    limit: 1,
+  });
+  expect(projected.items[0]).toBe(inventory.occurrences[0]);
+  expect(parse).not.toHaveBeenCalled();
 });
 
 it("reuses immutable facts while binding each view to its current Evidence identity", () => {

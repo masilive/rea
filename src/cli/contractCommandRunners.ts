@@ -3,7 +3,7 @@ import { cliPublicationInvocation } from "./cliEvidencePublication.js";
 import type { Logger } from "pino";
 
 import type { DirectAnalysis } from "../composition/directAnalysis.js";
-import type { ArtifactAnalysisOperation } from "../contracts/artifactToolContracts.js";
+import type { ArtifactAnalysisOperation } from "../contracts/artifactAnalysisOperations.js";
 import { openBinaryTargetSelection } from "../contracts/sessionLifecycleInputs.js";
 import type { AnalysisError } from "../domain/analysisErrorBase.js";
 import { AnalysisOutputError } from "../domain/analysisErrorCore.js";

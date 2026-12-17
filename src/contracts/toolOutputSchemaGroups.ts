@@ -7,9 +7,7 @@ import {
   nativeObservationSourceSchemas,
 } from "../domain/native/nativeObservation.js";
 import { overviewInventoryCoverageSchema } from "../domain/native/inventoryCoverage.js";
-import { artifactInventorySummaryViewResultSchema } from "../domain/analysisView/summarySchemas/artifactInventorySummarySchema.js";
 import { batchDecompileSummaryViewResultSchema } from "../domain/analysisView/summarySchemas/batchDecompileSummarySchema.js";
-import { interfaceBuilderSummaryViewResultSchema } from "../domain/analysisView/summarySchemas/interfaceBuilderSummarySchema.js";
 import { machoSummaryViewResultSchema } from "../domain/analysisView/summarySchemas/machoSummarySchema.js";
 import {
   managedArtifactSummaryViewResultSchema,
@@ -84,13 +82,6 @@ import {
   inspectSignatureSchema,
   listArchitecturesSchema,
 } from "../domain/native/nativeInspection.js";
-import { artifactExtractionResultSchema } from "../domain/artifactGraph.js";
-import { artifactExtractionSummaryViewResultSchema } from "../domain/analysisView/summarySchemas/artifactExtractionSummarySchemas.js";
-import { artifactInspectionResultSchema } from "../domain/artifactInspection.js";
-import { interfaceBuilderAnalysisSchema } from "../domain/apple/interfaceBuilderGraph.js";
-import { dylibResolutionResultSchema } from "../domain/apple/dylibResolution.js";
-import { keyedArchiveResultSchema } from "../domain/apple/keyedArchive.js";
-import { appleAssetCatalogResultSchema } from "../domain/apple/appleAssetCatalog.js";
 import {
   managedArtifactInspectionSchema,
   managedMemberInspectionSchema,
@@ -438,24 +429,6 @@ export const nativeOutputSchemas = {
   inspect_plist: evidenceResultOf(inspectPlistSchema),
   list_architectures: evidenceResultOf(listArchitecturesSchema),
   demangle_swift: evidenceResultOf(demangleSwiftSchema),
-} as const satisfies Readonly<Record<string, z.ZodObject>>;
-
-export const artifactOutputSchemas = {
-  inspect_artifact: analysisDetailOutputSchemaOf(
-    artifactInspectionResultSchema,
-    artifactInventorySummaryViewResultSchema,
-  ),
-  extract_artifact: analysisDetailOutputSchemaOf(
-    artifactExtractionResultSchema,
-    artifactExtractionSummaryViewResultSchema,
-  ),
-  decode_interface_builder: analysisDetailOutputSchemaOf(
-    interfaceBuilderAnalysisSchema,
-    interfaceBuilderSummaryViewResultSchema,
-  ),
-  inspect_keyed_archive: evidenceResultOf(keyedArchiveResultSchema),
-  inspect_asset_catalog: evidenceResultOf(appleAssetCatalogResultSchema),
-  trace_dylib_resolution: evidenceResultOf(dylibResolutionResultSchema),
 } as const satisfies Readonly<Record<string, z.ZodObject>>;
 
 export const managedOutputSchemas = {

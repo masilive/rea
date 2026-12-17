@@ -43,9 +43,12 @@ import type { Evidence } from "../domain/evidence.js";
 import type { NativeToolName } from "../contracts/native/nativeToolContracts.js";
 import {
   ARTIFACT_ANALYSIS_OPERATIONS,
-  artifactInspectionInputSchema,
   type ArtifactAnalysisOperation,
-} from "../contracts/artifactToolContracts.js";
+} from "../contracts/artifactAnalysisOperations.js";
+import {
+  artifactExtractionInputSchema,
+  artifactInspectionInputSchema,
+} from "../contracts/artifactInventoryInputs.js";
 import {
   isManagedToolName,
   type ManagedToolName,
@@ -193,17 +196,23 @@ export const runProviderAnalysis = async (
       );
       return evidence.ok ? evidence : err(cliError(evidence.error, path));
     }
-    const admitted =
+    const inputSchema =
       tool === "inspect_artifact"
-        ? admitSelectedAnalysisInput(
+        ? artifactInspectionInputSchema
+        : tool === "extract_artifact"
+          ? artifactExtractionInputSchema
+          : undefined;
+    const admitted =
+      inputSchema === undefined
+        ? (await import("./oneShotOperationInput.js")).admitOneShotOperation(
             tool,
             arguments_,
-            artifactInspectionInputSchema,
             operationSignal,
           )
-        : (await import("./oneShotOperationInput.js")).admitOneShotOperation(
+        : admitSelectedAnalysisInput(
             tool,
             arguments_,
+            inputSchema,
             operationSignal,
           );
     if (!admitted.ok) return err(cliError(admitted.error, path));

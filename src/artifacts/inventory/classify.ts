@@ -130,6 +130,7 @@ export const classifyAndHashRootForInventory = async (
     | "selectedRootFormat"
     | "readerLimits"
     | "maxRootFileBytes"
+    | "rootChangeTimeAdmission"
     | "retainRootSource"
   >,
   probeFacts?: ArtifactEmbeddedFormatProbeFacts,
@@ -165,6 +166,7 @@ export const classifyAndHashRootForInventory = async (
     path,
     options.resourceScope,
     options.signal,
+    options.rootChangeTimeAdmission,
   );
   const { handle, initial } = source;
   let outcome:

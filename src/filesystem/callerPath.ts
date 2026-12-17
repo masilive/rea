@@ -24,6 +24,9 @@ export const appendCallerPath = (
       ? child
       : `${parent.endsWith("/") ? parent : `${parent}/`}${child}`;
 
+const windowsDirectoryRequirement = (path: string): boolean =>
+  path === "." || /[\\/]\.?$/u.test(path);
+
 export const absoluteCallerPath = (
   path: string,
   {
@@ -31,7 +34,15 @@ export const absoluteCallerPath = (
     platform = HOST_PLATFORM.platform,
   }: { readonly cwd?: string; readonly platform?: NodeJS.Platform } = {},
 ): string => {
-  if (platform === "win32") return win32.resolve(cwd ?? process.cwd(), path);
+  if (platform === "win32") {
+    const resolved = win32.resolve(cwd ?? process.cwd(), path);
+    // Directory intent is marked with the same forward slash POSIX callers
+    // observe, so Evidence consumers can recognize directories identically on
+    // every platform. Drive and share roots already end in a separator.
+    return windowsDirectoryRequirement(path) && !/[\\/]$/u.test(resolved)
+      ? `${resolved}/`
+      : resolved;
+  }
   if (!posix.isAbsolute(path)) {
     const selectedCwd = cwd ?? process.cwd();
     if (cwd === undefined && !posix.isAbsolute(selectedCwd))

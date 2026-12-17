@@ -35,6 +35,7 @@ import {
 } from "../../resources/index.js";
 import {
   artifactInventoryResultSchema,
+  parseImmutableArtifactInventoryResult,
   type ArtifactInventoryResult,
   type ArtifactNode,
   type ArtifactOccurrence,
@@ -161,7 +162,7 @@ const scanCanonical = async <T = undefined>(
     path,
     metadata.isDirectory(),
     metadata,
-    { ...options, selectedPath },
+    { ...options, selectedPath, rootChangeTimeAdmission: "as-written" },
     probeFacts,
   );
   options.onRootAdmitted?.();
@@ -299,7 +300,7 @@ const scanCanonical = async <T = undefined>(
       }
       outcome = { kind: "completed", snapshot, consumed };
     } else {
-      const inventory = artifactInventoryResultSchema.parse({
+      const inventory = parseImmutableArtifactInventoryResult({
         ...snapshot,
         ...(options.readerLimits === undefined
           ? {}

@@ -308,33 +308,58 @@ cliTest(
     );
     await mkdir(join(binary, ".."), { recursive: true });
     await writeFile(binary, image.bytes);
-    await symlink("A", join(binary, "..", "..", "Current"));
-    for (const { input, cwd, selected } of [
-      { input: app, cwd: root, selected: app },
-      { input: `${app}/./`, cwd: root, selected: `${app}/` },
-      { input: "Fixture.app/.", cwd: root, selected: `${app}/` },
-      { input: ".", cwd: app, selected: `${app}/` },
+    await symlink(
+      "A",
+      join(binary, "..", "..", "Current"),
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    for (const { input, cwd, selected, windowsSelected } of [
+      { input: app, cwd: root, selected: app, windowsSelected: app },
+      {
+        input: `${app}/./`,
+        cwd: root,
+        selected: `${app}/`,
+        windowsSelected: `${app}\\`,
+      },
+      {
+        input: "Fixture.app/.",
+        cwd: root,
+        selected: `${app}/`,
+        windowsSelected: `${app}\\`,
+      },
+      {
+        input: ".",
+        cwd: app,
+        selected: `${app}/`,
+        windowsSelected: `${app}\\`,
+      },
       {
         input: "..",
         cwd: join(app, "Contents"),
         selected: `${app}/Contents/..`,
+        windowsSelected: app,
       },
       {
         input: ".././..",
         cwd: join(app, "Contents", "Frameworks"),
         selected: `${app}/Contents/Frameworks/../..`,
+        windowsSelected: app,
       },
     ]) {
       const result = await cli.run({
         arguments: ["inspect-electron-fuses", input, "--json"],
         cwd,
       });
-      expect(result.exitCode, result.stderr).toBe(0);
+      expect(
+        result.exitCode,
+        `${input}: ${result.stderr}${result.stdout}`,
+      ).toBe(0);
       const evidence = toolContract(
         "inspect_electron_fuses",
       ).outputSchema.parse(result.json);
       expect(evidence.normalized_result.artifact).toMatchObject({
-        selected_path: process.platform === "win32" ? app : selected,
+        selected_path:
+          process.platform === "win32" ? windowsSelected : selected,
         resolved_path: binary,
         format: "mach-o",
       });

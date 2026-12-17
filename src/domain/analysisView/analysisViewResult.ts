@@ -9,13 +9,9 @@ import { fileStringsPageViewResultSchema } from "./summarySchemas/fileStringsSum
 import type { RetainedViewOperationName } from "./retainedViewOperations.js";
 import { retainedSummaryViewResultSchema } from "./retainedSummaryViewResults.js";
 import { knownCoverageStatusSchema } from "../coverage.js";
-import { digestSchema, prefixedDigestSchema } from "../digests.js";
+import { digestSchema } from "../digests.js";
 import { jsonObjectSchema, jsonValueSchema } from "../jsonValue.js";
 import { bundleResourceRootSchema } from "../apple/bundleResourceRoot.js";
-import {
-  artifactGraphManifestSchema,
-  artifactInventoryCoverageSchema,
-} from "../artifactGraph.js";
 import { desktopCoverageSchema } from "../desktopApplication.js";
 import { nativeFunctionMatchingContextSchema } from "../native/functionMatching.js";
 import {
@@ -36,10 +32,7 @@ import {
   pageViewSchema,
 } from "./analysisViewShape.js";
 import { apiSurfaceFields, apiSurfaceViewSchema } from "./apiSurfaceSchema.js";
-import {
-  artifactInventoryItemsSchema,
-  artifactInventoryViewRequestSchema,
-} from "./artifactInventoryView.js";
+import { artifactInventoryPageViewResultSchema } from "./artifactInventoryViewProjection.js";
 import {
   batchDecompileViewCollections,
   batchDecompileViewContextSchema,
@@ -829,17 +822,7 @@ export const analysisViewResultSchema = z.discriminatedUnion("kind", [
     ...il2cppMetadataViewContextSchema.shape,
     parent_operation: z.literal("inspect_il2cpp_metadata"),
   }),
-  z.strictObject({
-    kind: z.literal("inventory"),
-    view: artifactInventoryViewRequestSchema,
-    source_coverage: artifactInventoryCoverageSchema.exactOptional(),
-    manifest: artifactGraphManifestSchema,
-    inventory_evidence_ids: z.array(prefixedDigestSchema("ev")).min(1),
-    source_complete: z.boolean(),
-    items: artifactInventoryItemsSchema,
-    byte_limited: z.literal(true).optional(),
-    ...viewResultBase,
-  }),
+  artifactInventoryPageViewResultSchema,
   fileStringsPageViewResultSchema,
 ]);
 

@@ -234,7 +234,11 @@ for (const expectedErrno of ["ELOOP", "ENAMETOOLONG"] as const) {
       const path =
         expectedErrno === "ELOOP"
           ? join(root, "cycle-a", "selected.db")
-          : join(root, "a".repeat(300), "selected.db");
+          : join(
+              root,
+              ...Array.from({ length: 900 }, () => "a".repeat(40)),
+              "selected.db",
+            );
       if (expectedErrno === "ELOOP") {
         await symlink("cycle-b", join(root, "cycle-a"));
         await symlink("cycle-a", join(root, "cycle-b"));

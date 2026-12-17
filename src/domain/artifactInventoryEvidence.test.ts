@@ -9,11 +9,12 @@ import {
 } from "./artifactIdentity.js";
 import { EvidenceIntegrityError } from "./evidenceErrors.js";
 import { freezeJsonSnapshot } from "./immutableJson.js";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { ARTIFACT_COMPARISON_EXAMPLE } from "../contracts/artifactComparisonExample.js";
 import {
+  artifactInspectionResultSchema,
   artifactInspectionSources,
   createArtifactInspection,
 } from "./artifactInspection.js";
@@ -176,11 +177,25 @@ it("retains the authenticated parent's nested facts without a second inventory c
   );
 });
 
-it("keeps mutable inspection pages detached and reuses a sealed file snapshot", () => {
+it("reuses inspection facts authenticated by their constructor", () => {
+  const constructed = createArtifactInspection(inventoryEvidence);
+  const parseInventory = vi.spyOn(artifactInventoryResultSchema, "parse");
+  const parseInspection = vi.spyOn(artifactInspectionResultSchema, "parse");
+  try {
+    const parsed = parseArtifactInspectionInventoryResult(constructed, target);
+    expect(parsed.inspection).toBe(constructed);
+    expect(parseInventory).not.toHaveBeenCalled();
+    expect(parseInspection).not.toHaveBeenCalled();
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
+it("keeps caller-mutable inspection pages detached and reuses a sealed file snapshot", () => {
   const input = structuredClone(inspection);
+  const inputPage = input.substeps[0]!.evidence.normalized_result;
   const mutable = parseArtifactInspectionInventoryResult(input, target);
-  const page = mutable.inspection.substeps[0]!.evidence.normalized_result;
-  expect(mutable.inventory.nodes[0]).not.toBe(page.nodes[0]);
+  expect(mutable.inventory.nodes[0]).not.toBe(inputPage.nodes[0]);
   const sealed = freezeJsonSnapshot(input);
   const nested = sealed.substeps[0]!.evidence;
   expect(isImmutableEvidence(nested)).toBe(false);

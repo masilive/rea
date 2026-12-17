@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { writeOrderedZip } from "../../../fixtures/artifactEntryOrder.js";
 import { createTestTempDirectory } from "../../../fixtures/temporaryDirectory.js";
 
-import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactToolContracts.js";
+import { artifactExtractionExecutionSchema } from "../../../../src/contracts/artifactInventoryInputs.js";
 import { artifactExtractionResultSchema } from "../../../../src/domain/artifactGraph.js";
 
 describe("artifact extraction identity", () => {
