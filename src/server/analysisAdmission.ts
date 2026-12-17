@@ -1,9 +1,7 @@
 import type { AnalysisOperationPort } from "../ports/AnalysisProvider.js";
 import type { BinarySessionPort } from "../application/binary/BinarySessionPort.js";
-import {
-  admitDeclaredTool,
-  type SessionRefusal,
-} from "../application/binary/sessionAdmission.js";
+import type { SessionRefusal } from "../application/binary/sessionAdmission.js";
+import { admitDeclaredTool } from "./declaredToolAdmission.js";
 import type { AnalysisError } from "../domain/analysisErrorBase.js";
 import { cancelledBy } from "../domain/analysisErrorCore.js";
 import { err, ok, type Result } from "../domain/result.js";

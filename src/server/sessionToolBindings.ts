@@ -5,11 +5,7 @@ import {
 import type { AnalysisSettingsReader } from "../domain/analysisSettings.js";
 import type { AnalysisViewRetention } from "../application/analysisView/AnalysisViewRetention.js";
 import type { BinarySessionPort } from "../application/binary/BinarySessionPort.js";
-import {
-  executeSessionFunctionAnalysis,
-  executeSessionWorkflowEvidence,
-  type WorkflowSession,
-} from "../application/SessionWorkflowEvidence.js";
+import type { WorkflowSession } from "../application/SessionWorkflowEvidence.js";
 import { projectManagedApplicationGraphExecution } from "../application/managed/ManagedApplicationGraphService.js";
 import { compareManagedMembersExecution } from "../application/managed/ManagedMemberComparisonService.js";
 import { verifyManagedNativeBoundariesExecution } from "../application/managed/ManagedNativeVerificationService.js";
@@ -99,6 +95,36 @@ export interface ApplicationWorkflowToolOptions {
   readonly environment?: Readonly<Record<string, string | undefined>>;
   readonly settings?: AnalysisSettingsReader;
 }
+
+type SessionWorkflowEvidenceModule =
+  typeof import("../application/SessionWorkflowEvidence.js");
+type ExecuteSessionWorkflowEvidence =
+  SessionWorkflowEvidenceModule["executeSessionWorkflowEvidence"];
+type ExecuteSessionFunctionAnalysis =
+  SessionWorkflowEvidenceModule["executeSessionFunctionAnalysis"];
+
+const sessionWorkflowEvidence = (): Promise<SessionWorkflowEvidenceModule> =>
+  import("../application/SessionWorkflowEvidence.js");
+
+const executeWorkflowEvidence: ExecuteSessionWorkflowEvidence = (
+  call,
+  analysis,
+  session,
+  request,
+) =>
+  sessionWorkflowEvidence().then((workflow) =>
+    workflow.executeSessionWorkflowEvidence(call, analysis, session, request),
+  );
+
+const executeFunctionAnalysis: ExecuteSessionFunctionAnalysis = (
+  input,
+  analysis,
+  session,
+  request,
+) =>
+  sessionWorkflowEvidence().then((workflow) =>
+    workflow.executeSessionFunctionAnalysis(input, analysis, session, request),
+  );
 
 const committedUnknown = (
   result: Result<ResidualUnknown, AnalysisError>,
@@ -458,7 +484,7 @@ export const bindEnhancedWorkflowTools = ({
   trace_native_values: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "trace_native_values", input },
         analysis,
         session,
@@ -468,7 +494,7 @@ export const bindEnhancedWorkflowTools = ({
   inspect_native_dispatch_metadata: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "inspect_native_dispatch_metadata", input },
         analysis,
         session,
@@ -478,7 +504,7 @@ export const bindEnhancedWorkflowTools = ({
   get_objc_classes: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "get_objc_classes", input },
         analysis,
         session,
@@ -488,7 +514,7 @@ export const bindEnhancedWorkflowTools = ({
   get_objc_protocols: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "get_objc_protocols", input },
         analysis,
         session,
@@ -499,7 +525,7 @@ export const bindEnhancedWorkflowTools = ({
     admission: "sdk",
     detail: "delivery",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "batch_decompile", input },
         analysis,
         session,
@@ -509,7 +535,7 @@ export const bindEnhancedWorkflowTools = ({
   decompile_all: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "decompile_all", input },
         analysis,
         session,
@@ -520,7 +546,7 @@ export const bindEnhancedWorkflowTools = ({
     admission: "sdk",
     detail: "delivery",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "get_call_graph", input },
         analysis,
         session,
@@ -530,7 +556,7 @@ export const bindEnhancedWorkflowTools = ({
   analyze_swift_types: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "analyze_swift_types", input },
         analysis,
         session,
@@ -540,7 +566,7 @@ export const bindEnhancedWorkflowTools = ({
   find_xrefs_to_name: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "find_xrefs_to_name", input },
         analysis,
         session,
@@ -550,7 +576,7 @@ export const bindEnhancedWorkflowTools = ({
   binary_overview: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "binary_overview", input },
         analysis,
         session,
@@ -560,7 +586,7 @@ export const bindEnhancedWorkflowTools = ({
   inspect_native_api: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "inspect_native_api", input },
         analysis,
         session,
@@ -570,7 +596,7 @@ export const bindEnhancedWorkflowTools = ({
   inspect_procedure_hardware_instructions: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "inspect_procedure_hardware_instructions", input },
         analysis,
         session,
@@ -581,7 +607,7 @@ export const bindEnhancedWorkflowTools = ({
     admission: "sdk",
     detail: "delivery",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "trace_feature", input },
         analysis,
         session,
@@ -591,7 +617,7 @@ export const bindEnhancedWorkflowTools = ({
   trace_call_path: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "trace_call_path", input },
         analysis,
         session,
@@ -601,7 +627,7 @@ export const bindEnhancedWorkflowTools = ({
   trace_native_ui_action: {
     admission: "sdk",
     analyze: (input, analysis, request) =>
-      executeSessionWorkflowEvidence(
+      executeWorkflowEvidence(
         { name: "trace_native_ui_action", input },
         analysis,
         session,
@@ -612,7 +638,7 @@ export const bindEnhancedWorkflowTools = ({
     admission: "sdk",
     detail: "delivery",
     analyze: (input, analysis, request) =>
-      executeSessionFunctionAnalysis(input, analysis, session, request),
+      executeFunctionAnalysis(input, analysis, session, request),
   },
 });
 
